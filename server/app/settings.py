@@ -30,7 +30,7 @@ class Settings:
     api_base_url: str = os.getenv("DEEPSEEK_API_BASE_URL", "https://api.deepseek.com")
     ai_model: str = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
     admin_api_key: str = os.getenv("ADMIN_API_KEY", "change-this-in-production")
-    database_path: str = os.getenv("DATABASE_PATH", "server/data/zhuang_le_ma.db")
+    database_path: str = os.getenv("DATABASE_PATH", "server/data/mengxin_install_manager.db")
     allowed_origins: tuple[str, ...] = tuple(
         item.strip()
         for item in os.getenv(

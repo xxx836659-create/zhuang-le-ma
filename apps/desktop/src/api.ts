@@ -3,10 +3,10 @@ import type { CatalogItem, ParsedSoftware, Plan, Platform } from './types';
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8765';
 
 function clientId() {
-  let id = localStorage.getItem('zlm-client-id');
+  let id = localStorage.getItem('mxim-client-id') || localStorage.getItem('zlm-client-id');
   if (!id) {
     id = crypto.randomUUID();
-    localStorage.setItem('zlm-client-id', id);
+    localStorage.setItem('mxim-client-id', id);
   }
   return id;
 }
@@ -38,4 +38,3 @@ export const api = {
   feedback: (planId: string, rating: 'effective' | 'ineffective', comment: string) =>
     request<{ message: string }>('/api/feedback', { method: 'POST', body: JSON.stringify({ plan_id: planId, client_id: clientId(), rating, comment }) }),
 };
-

@@ -46,7 +46,7 @@ def build_prompt(
 2. 标题结构必须依次包含：`## 安装前确认`、`## 一键安装`、`## 运行说明`、`## 安装验证`、`## 执行后建议`、`## 常见问题`。
 3. 若安装类型为 official，`一键安装`中只给醒目的官方下载链接和点击步骤，不生成安装脚本；只能用给定官方地址，不能编造链接。
 4. 其他情况必须且只能提供一个完整的 {shell} 代码块。`安装验证`章节只能解释验证结果，不能再放第二个代码块。唯一脚本必须可重复执行，失败立即停止，并在同一脚本内包含中文注释、必要的环境变量/PATH 配置、版本选择、实际执行的安装验证命令与清晰错误提示。
-5. Windows 优先 winget；Windows 脚本必须读取可选环境变量 `$env:ZLM_INSTALL_DIR`，非空时为 `winget install` 增加 `--location $env:ZLM_INSTALL_DIR`，不得硬编码用户路径。macOS 优先 Homebrew，并先检测包管理器是否存在；Linux 兼容 apt/dnf/pacman 中适用方式。不得静默降低安全策略，不得关闭杀毒软件，不得执行来源不明的远程脚本。
+5. Windows 优先 winget；Windows 脚本必须读取可选环境变量 `$env:MXIM_INSTALL_DIR`，非空时为 `winget install` 增加 `--location $env:MXIM_INSTALL_DIR`，不得硬编码用户路径。macOS 优先 Homebrew，并先检测包管理器是否存在；Linux 兼容 apt/dnf/pacman 中适用方式。不得静默降低安全策略，不得关闭杀毒软件，不得执行来源不明的远程脚本。
 6. 若指定版本不能由可靠包管理器精确安装，明确说明限制并安全退出，不能偷偷安装其他版本。
 7. 不推荐其他软件或版本管理器，不输出围绕 Markdown 的外层代码围栏，不输出前言或结语。
 """
@@ -77,7 +77,7 @@ def validate_plan(markdown: str, official_only: bool, expected_shell: str = "") 
     verification_markers = ["--version", "-version", "winget list", "brew list", "dpkg -s", "rpm -q", "pacman -q", "get-command"]
     if not official_only and script and not any(marker in script.casefold() for marker in verification_markers):
         issues.append("唯一脚本中缺少实际安装验证命令")
-    if script and expected_shell == "powershell" and "zlm_install_dir" not in script.casefold():
+    if script and expected_shell == "powershell" and "mxim_install_dir" not in script.casefold():
         issues.append("Windows 脚本未支持应用传入的自定义安装目录")
     dangerous_patterns = [r"rm\s+-rf\s+/", r"diskpart", r"format(?:\.com)?\s+[a-z]:", r"stop-computer", r"reg\s+delete\s+hk(?:lm|cu)"]
     if script and any(re.search(pattern, script, re.I) for pattern in dangerous_patterns):
@@ -133,7 +133,7 @@ $package = '{package_name or name}'
 $version = '{version}'
 $args = @('install', '--id', $package, '--exact', '--accept-package-agreements', '--accept-source-agreements')
 if ($version -ne '最新稳定版') {{ $args += @('--version', $version) }}
-if ($env:ZLM_INSTALL_DIR) {{ $args += @('--location', $env:ZLM_INSTALL_DIR) }}
+if ($env:MXIM_INSTALL_DIR) {{ $args += @('--location', $env:MXIM_INSTALL_DIR) }}
 & winget @args
 if ($LASTEXITCODE -ne 0) {{ throw '安装失败。请检查版本是否仍在 winget 源中，或以管理员身份重试。' }}
 

@@ -97,7 +97,7 @@ export default function App() {
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">装</div>
-          <div><strong>装了吗</strong><span>管理驾驶舱</span></div>
+          <div><strong>萌新安装管家</strong><span>管理驾驶舱</span></div>
         </div>
         <nav aria-label="后台导航">
           {navItems.map(({ id, label, icon: Icon }) => (
@@ -109,7 +109,7 @@ export default function App() {
         </nav>
         <div className="sidebar-joke">
           <Sparkles size={20} />
-          <p>今天你装了吗？</p>
+          <p>帮萌新把软件装明白。</p>
           <span>没有玄学，只有日志。</span>
         </div>
       </aside>
@@ -236,4 +236,3 @@ function PlatformBadge({ value }: { value: string }) {
 function Empty({ text }: { text: string }) {
   return <div className="empty-state"><span>◌</span><p>{text}</p></div>;
 }
-

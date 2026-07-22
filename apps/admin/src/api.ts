@@ -1,14 +1,14 @@
 import type { Client, Feedback, Plan, Summary } from './types';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8765';
-const DEFAULT_KEY = import.meta.env.VITE_ADMIN_API_KEY || 'zhuang-le-ma-local-admin';
+const DEFAULT_KEY = import.meta.env.VITE_ADMIN_API_KEY || 'mengxin-install-manager-local-admin';
 
 export function getAdminKey() {
-  return localStorage.getItem('zlm-admin-key') || DEFAULT_KEY;
+  return localStorage.getItem('mxim-admin-key') || localStorage.getItem('zlm-admin-key') || DEFAULT_KEY;
 }
 
 export function setAdminKey(key: string) {
-  localStorage.setItem('zlm-admin-key', key);
+  localStorage.setItem('mxim-admin-key', key);
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -37,4 +37,3 @@ export const adminApi = {
   feedbackStatus: (id: string, status: Feedback['status']) =>
     request(`/api/admin/feedback/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
 };
-

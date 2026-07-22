@@ -1,9 +1,9 @@
 {
-  "name": "@zhuang-le-ma/desktop",
+  "name": "@mengxin-install-manager/desktop",
   "version": "1.0.0",
   "private": true,
-  "description": "装了吗桌面客户端",
-  "author": "装了吗团队",
+  "description": "萌新安装管家桌面客户端",
+  "author": "萌新安装管家团队",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
@@ -21,7 +21,7 @@
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.3",
-    "concurrently": "10.0.3",
+    "concurrently": "9.2.4",
     "cross-env": "10.1.0",
     "electron": "43.1.1",
     "electron-builder": "26.15.3",
@@ -35,13 +35,13 @@
     "wait-on": "9.0.10"
   },
   "build": {
-    "appId": "com.zhuang-le-ma.desktop",
-    "productName": "装了吗",
+    "appId": "com.mengxin.installmanager",
+    "productName": "萌新安装管家",
     "asar": true,
     "directories": { "output": "release" },
     "files": ["dist/**/*", "electron/**/*", "!electron/**/*.test.cjs", "package.json"],
-    "win": { "target": ["nsis"], "artifactName": "装了吗-${version}-Windows.${ext}" },
-    "mac": { "target": ["dmg"], "category": "public.app-category.developer-tools", "artifactName": "装了吗-${version}-macOS-${arch}.${ext}" },
+    "win": { "target": ["nsis"], "artifactName": "萌新安装管家-${version}-Windows.${ext}" },
+    "mac": { "target": ["dmg"], "category": "public.app-category.developer-tools", "artifactName": "萌新安装管家-${version}-macOS-${arch}.${ext}" },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true }
   }
 }

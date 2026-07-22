@@ -1,8 +1,8 @@
-# 装了吗？
+# 萌新安装管家
 
-> 今天你装了吗？
+> 帮萌新把软件装明白。
 
-“装了吗”帮助编程初学者搜索软件、选择版本、生成可靠的中文安装方案，并在 Windows/macOS 桌面端一键执行。项目包含 FastAPI 服务端、React 管理后台和 Electron 桌面客户端。
+“萌新安装管家”帮助编程初学者搜索软件、选择版本、生成可靠的中文安装方案，并在 Windows/macOS 桌面端一键执行。项目包含 FastAPI 服务端、React 管理后台和 Electron 桌面客户端。
 
 ## 项目结构
 
@@ -42,7 +42,7 @@ npm.cmd run dev:admin
 npm.cmd run dev:desktop
 ```
 
-也可使用 `npm.cmd run dev:all` 同时启动三端。若系统没有全局 Python，可设置 `ZLM_PYTHON` 后通过 `node scripts/run-python.cjs ...` 启动。
+也可使用 `npm.cmd run dev:all` 同时启动三端。若系统没有全局 Python，可设置 `MXIM_PYTHON` 后通过 `node scripts/run-python.cjs ...` 启动；旧的 `ZLM_PYTHON` 仍作为兼容配置保留。
 
 ## 验证
 
@@ -67,13 +67,13 @@ npm.cmd run smoke:e2e:admin
 
 ```powershell
 # 解包目录
-npm.cmd run pack --workspace @zhuang-le-ma/desktop
+npm.cmd run pack --workspace @mengxin-install-manager/desktop
 
 # 当前平台安装器（Windows 生成 NSIS，macOS 生成 DMG）
-npm.cmd run dist --workspace @zhuang-le-ma/desktop
+npm.cmd run dist --workspace @mengxin-install-manager/desktop
 ```
 
-当前 Windows 安装器位于 `apps/desktop/release/装了吗-1.0.0-Windows.exe`。它未配置代码签名证书，公开分发前应补充签名。
+当前 Windows 安装器位于 `apps/desktop/release/萌新安装管家-1.0.0-Windows.exe`。它未配置代码签名证书，公开分发前应补充签名。
 
 ## 安全边界
 

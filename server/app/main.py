@@ -26,8 +26,8 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="装了吗 API",
-    description="今天你装了吗？版本聚合、AI 安装方案与反馈管理。",
+    title="萌新安装管家 API",
+    description="帮萌新把软件装明白：版本聚合、AI 安装方案与反馈管理。",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -72,7 +72,7 @@ def _plan_response(plan: dict[str, Any], item: dict[str, Any] | None, *, cached:
 async def health() -> dict[str, Any]:
     return {
         "status": "ok",
-        "service": "装了吗 API",
+        "service": "萌新安装管家 API",
         "ai_configured": bool(settings.api_key),
         "model": settings.ai_model,
     }
@@ -80,7 +80,7 @@ async def health() -> dict[str, Any]:
 
 @app.get("/api/catalog")
 async def catalog() -> dict[str, Any]:
-    return {"items": public_catalog(), "slogan": "今天你装了吗？"}
+    return {"items": public_catalog(), "slogan": "帮萌新把软件装明白。"}
 
 
 @app.post("/api/software/parse")
