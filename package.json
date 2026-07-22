@@ -1,0 +1,27 @@
+{
+  "name": "zhuang-le-ma",
+  "version": "1.0.0",
+  "private": true,
+  "description": "装了吗：面向编程初学者的一键软件安装系统",
+  "workspaces": [
+    "apps/admin",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "dev:admin": "npm run dev --workspace @zhuang-le-ma/admin",
+    "dev:desktop": "npm run dev --workspace @zhuang-le-ma/desktop",
+    "dev:server": "node scripts/run-python.cjs -m uvicorn server.app.main:app --host 127.0.0.1 --port 8765 --reload",
+    "dev:all": "concurrently -k \"npm run dev:server\" \"npm run dev:admin\" \"npm run dev:desktop\"",
+    "build": "npm run build:admin && npm run build:desktop",
+    "build:admin": "npm run build --workspace @zhuang-le-ma/admin",
+    "build:desktop": "npm run build --workspace @zhuang-le-ma/desktop",
+    "smoke:e2e:desktop": "concurrently -k --success first \"node scripts/run-python.cjs -m uvicorn server.app.main:app --host 127.0.0.1 --port 8765\" \"vite apps/desktop --port 5173 --host 127.0.0.1\" \"wait-on http-get://127.0.0.1:8765/health http-get://127.0.0.1:5173 && npm run smoke:desktop --workspace @zhuang-le-ma/desktop\"",
+    "smoke:e2e:admin": "concurrently -k --success first \"node scripts/run-python.cjs -m uvicorn server.app.main:app --host 127.0.0.1 --port 8765\" \"vite apps/admin --port 5174 --host 127.0.0.1\" \"wait-on http-get://127.0.0.1:8765/health http-get://127.0.0.1:5174 && npm run smoke:admin --workspace @zhuang-le-ma/desktop\"",
+    "smoke:packaged": "concurrently -k --success first \"node scripts/run-python.cjs -m uvicorn server.app.main:app --host 127.0.0.1 --port 8765\" \"wait-on http-get://127.0.0.1:8765/health && cross-env ELECTRON_SMOKE_TEST=desktop apps/desktop/release/win-unpacked/装了吗.exe\"",
+    "test:server": "node scripts/run-python.cjs -m pytest server/tests -q",
+    "test:desktop": "npm run test --workspace @zhuang-le-ma/desktop"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

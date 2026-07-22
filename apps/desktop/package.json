@@ -1,0 +1,47 @@
+{
+  "name": "@zhuang-le-ma/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "装了吗桌面客户端",
+  "author": "装了吗团队",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k \"vite --port 5173\" \"wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron electron/main.cjs\"",
+    "build": "tsc -b && vite build",
+    "test": "node --test electron/*.test.cjs",
+    "smoke:desktop": "cross-env ELECTRON_SMOKE_TEST=desktop VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron electron/main.cjs",
+    "smoke:admin": "cross-env ELECTRON_SMOKE_TEST=admin VITE_DEV_SERVER_URL=http://127.0.0.1:5174 electron electron/main.cjs",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "26.1.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.3",
+    "concurrently": "10.0.3",
+    "cross-env": "10.1.0",
+    "electron": "43.1.1",
+    "electron-builder": "26.15.3",
+    "lucide-react": "1.24.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.1.4",
+    "wait-on": "9.0.10"
+  },
+  "build": {
+    "appId": "com.zhuang-le-ma.desktop",
+    "productName": "装了吗",
+    "asar": true,
+    "directories": { "output": "release" },
+    "files": ["dist/**/*", "electron/**/*", "!electron/**/*.test.cjs", "package.json"],
+    "win": { "target": ["nsis"], "artifactName": "装了吗-${version}-Windows.${ext}" },
+    "mac": { "target": ["dmg"], "category": "public.app-category.developer-tools", "artifactName": "装了吗-${version}-macOS-${arch}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true }
+  }
+}

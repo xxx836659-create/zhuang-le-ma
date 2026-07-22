@@ -1,0 +1,27 @@
+# Dependencies and build artifacts
+node_modules/
+dist/
+release/
+.vite/
+*.tsbuildinfo
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data and test artifacts
+server/data/*.db
+server/data/*.db-*
+server-test-temp-*/
+*.log
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
