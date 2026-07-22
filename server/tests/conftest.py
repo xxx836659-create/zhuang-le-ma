@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from server.app.db import db
 from server.app.main import app
+from server.app.settings import settings
 
 
 @pytest.fixture()
@@ -21,5 +22,4 @@ def client(tmp_path):
 
 @pytest.fixture()
 def admin_headers():
-    return {"X-Admin-Key": "zhuang-le-ma-local-admin"}
-
+    return {"X-Admin-Key": settings.admin_api_key}

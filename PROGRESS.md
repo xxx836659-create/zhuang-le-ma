@@ -1,4 +1,4 @@
-# 装了吗 · 开发进度
+# 萌新安装管家 · 开发进度
 
 最后更新：2026-07-16
 
@@ -22,13 +22,13 @@
 - [x] 桌面端用户路径通过：搜索 Node.js → 选择 26.4.0 → 生成 → 查看六章节/唯一脚本块
 - [x] 无副作用 PowerShell IPC 冒烟通过：退出码 0，实时日志包含预期标记
 - [x] 管理后台端到端通过：4 项总览统计和 3 条真实方案正常呈现
-- [x] 生产版 `win-unpacked/装了吗.exe` 启动及完整端到端冒烟通过
+- [x] 生产版 `win-unpacked/萌新安装管家.exe` 启动及完整端到端冒烟通过
 - [x] Windows NSIS 安装器生成成功（95.28 MB）
 
 ## 产物
 
-- Windows 安装器：`apps/desktop/release/装了吗-1.0.0-Windows.exe`
-- Windows 解包版：`apps/desktop/release/win-unpacked/装了吗.exe`
+- Windows 安装器：`apps/desktop/release/萌新安装管家-1.0.0-Windows.exe`
+- Windows 解包版：`apps/desktop/release/win-unpacked/萌新安装管家.exe`
 - 管理后台构建：`apps/admin/dist/`
 - 服务端入口：`server.app.main:app`
 - 安装器 SHA-256：`9B6DC7F4092717FFBF63C4F521B4D019AAD568E44CA7B71FA081ABE08041039C`
@@ -46,7 +46,7 @@
 ## 发布注意
 
 - Windows 安装器未配置商业代码签名证书，系统可能显示未知发布者；正式公开分发前应配置签名证书。
-- macOS 分支代码、Bash 与提权路径已实现，但当前 Windows 环境不能产出或实机验证 DMG；应在 macOS CI/设备运行 `npm run dist --workspace @zhuang-le-ma/desktop`。
+- macOS 分支代码、Bash 与提权路径已实现，但当前 Windows 环境不能产出或实机验证 DMG；应在 macOS CI/设备运行 `npm run dist --workspace @mengxin-install-manager/desktop`。
 - 管理后台默认密钥仅用于本地开发。部署前必须修改 `ADMIN_API_KEY`，并通过 HTTPS 暴露服务。
 
 ## 防死循环记录

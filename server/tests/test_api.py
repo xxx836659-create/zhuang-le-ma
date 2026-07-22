@@ -76,7 +76,7 @@ def test_generate_feedback_and_admin_flow(client, admin_headers, monkeypatch):
     assert plan["script_shell"] == "powershell"
     assert "## 安装验证" in plan["markdown"]
     assert "winget" in plan["script"]
-    assert "$env:ZLM_INSTALL_DIR" in plan["script"]
+    assert "$env:MXIM_INSTALL_DIR" in plan["script"]
     assert "--location" in plan["script"]
     assert plan["install_directory"] is None
 

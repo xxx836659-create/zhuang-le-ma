@@ -124,7 +124,7 @@ export default function App() {
 
   return <div className="app-shell">
     <header className="app-header">
-      <button className="logo" onClick={reset}><span>装</span><div><b>装了吗</b><small>今天你装了吗？</small></div></button>
+      <button className="logo" onClick={reset}><span>萌</span><div><b>萌新安装管家</b><small>帮萌新把软件装明白</small></div></button>
       <div className="system-pill"><MonitorCog size={16} /><span>{platformLabels[platform]} · {architecture}</span><i className={canExecute ? 'online' : ''} /></div>
     </header>
     <main>
@@ -134,7 +134,7 @@ export default function App() {
         <PlanView plan={plan} canExecute={canExecute && platform !== 'linux'} onBack={() => setPlan(null)} onInstall={() => setInstallOpen(true)} onFeedback={() => setFeedbackOpen(true)} onToast={setToast} />
       )}
     </main>
-    <footer><span>装了吗 v{appVersion}</span><span>脚本执行前，请先看看它要干什么。机器是你的，决定也是。</span></footer>
+    <footer><span>萌新安装管家 v{appVersion}</span><span>脚本执行前，请先看看它要干什么。机器是你的，决定也是。</span></footer>
     {installOpen && plan && <InstallConfirm plan={plan} onClose={() => setInstallOpen(false)} onRun={runInstall} />}
     {logOpen && <LogDrawer logs={logs} job={job} result={installResult} onClose={() => setLogOpen(false)} onCancel={() => job && window.installer?.cancel(job.id)} />}
     {feedbackOpen && plan && <FeedbackModal plan={plan} onClose={() => setFeedbackOpen(false)} onDone={(message) => { setFeedbackOpen(false); setToast(message); }} />}

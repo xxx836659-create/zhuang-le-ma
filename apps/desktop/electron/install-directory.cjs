@@ -101,82 +101,82 @@ function decorateScriptForInstallDirectory(script, platform, installDirectory, s
     const packageId = powershellQuote(normalizedStrategy.package_id);
     const property = powershellQuote(normalizedStrategy.property);
     const verifyRelativePaths = normalizedStrategy.verify_relative_paths.map(powershellQuote).join(', ');
-    const bootstrap = `# 装了吗：使用该软件安装器实际支持的参数传递并校验自定义目录
-$env:ZLM_INSTALL_DIR = ${quoted}
-$script:ZlmExpectedPackageId = ${packageId}
-$script:ZlmInstallProperty = ${property}
-$script:ZlmVerifyRelativePaths = @(${verifyRelativePaths})
-$script:ZlmInstallAttempted = $false
-$script:ZlmWingetExecutable = (Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
-if ($script:ZlmWingetExecutable) {
-  function Invoke-ZlmWinget {
-    $zlmWingetArgs = @($args)
-    if ($zlmWingetArgs.Count -gt 0 -and [string]$zlmWingetArgs[0] -ieq 'install') {
-      $zlmPackageId = ''
-      for ($zlmIndex = 0; $zlmIndex -lt $zlmWingetArgs.Count - 1; $zlmIndex++) {
-        if ([string]$zlmWingetArgs[$zlmIndex] -ieq '--id') {
-          $zlmPackageId = [string]$zlmWingetArgs[$zlmIndex + 1]
+    const bootstrap = `# 萌新安装管家：使用该软件安装器实际支持的参数传递并校验自定义目录
+$env:MXIM_INSTALL_DIR = ${quoted}
+$script:MximExpectedPackageId = ${packageId}
+$script:MximInstallProperty = ${property}
+$script:MximVerifyRelativePaths = @(${verifyRelativePaths})
+$script:MximInstallAttempted = $false
+$script:MximWingetExecutable = (Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+if ($script:MximWingetExecutable) {
+  function Invoke-MximWinget {
+    $mximWingetArgs = @($args)
+    if ($mximWingetArgs.Count -gt 0 -and [string]$mximWingetArgs[0] -ieq 'install') {
+      $mximPackageId = ''
+      for ($mximIndex = 0; $mximIndex -lt $mximWingetArgs.Count - 1; $mximIndex++) {
+        if ([string]$mximWingetArgs[$mximIndex] -ieq '--id') {
+          $mximPackageId = [string]$mximWingetArgs[$mximIndex + 1]
           break
         }
       }
-      if ($zlmPackageId -ine $script:ZlmExpectedPackageId) {
-        throw ('自定义目录安装要求脚本使用经过验证的软件包：' + $script:ZlmExpectedPackageId)
+      if ($mximPackageId -ine $script:MximExpectedPackageId) {
+        throw ('自定义目录安装要求脚本使用经过验证的软件包：' + $script:MximExpectedPackageId)
       }
 
       # --location 会被 MSI 映射成 TARGETDIR；MySQL 等 WiX 安装包实际读取 INSTALLDIR。
-      $zlmCleanArgs = @()
-      for ($zlmIndex = 0; $zlmIndex -lt $zlmWingetArgs.Count; $zlmIndex++) {
-        if ([string]$zlmWingetArgs[$zlmIndex] -ieq '--location') {
-          if ($zlmIndex + 1 -lt $zlmWingetArgs.Count) { $zlmIndex++ }
+      $mximCleanArgs = @()
+      for ($mximIndex = 0; $mximIndex -lt $mximWingetArgs.Count; $mximIndex++) {
+        if ([string]$mximWingetArgs[$mximIndex] -ieq '--location') {
+          if ($mximIndex + 1 -lt $mximWingetArgs.Count) { $mximIndex++ }
           continue
         }
-        $zlmCleanArgs += $zlmWingetArgs[$zlmIndex]
+        $mximCleanArgs += $mximWingetArgs[$mximIndex]
       }
-      $zlmWingetArgs = @($zlmCleanArgs)
-      $zlmPropertyArgument = $script:ZlmInstallProperty + '="' + $env:ZLM_INSTALL_DIR + '"'
-      $zlmCustomIndex = -1
-      for ($zlmIndex = 0; $zlmIndex -lt $zlmWingetArgs.Count - 1; $zlmIndex++) {
-        if ([string]$zlmWingetArgs[$zlmIndex] -ieq '--custom') {
-          $zlmCustomIndex = $zlmIndex
+      $mximWingetArgs = @($mximCleanArgs)
+      $mximPropertyArgument = $script:MximInstallProperty + '="' + $env:MXIM_INSTALL_DIR + '"'
+      $mximCustomIndex = -1
+      for ($mximIndex = 0; $mximIndex -lt $mximWingetArgs.Count - 1; $mximIndex++) {
+        if ([string]$mximWingetArgs[$mximIndex] -ieq '--custom') {
+          $mximCustomIndex = $mximIndex
           break
         }
       }
-      if ($zlmCustomIndex -ge 0) {
-        $zlmWingetArgs[$zlmCustomIndex + 1] = ([string]$zlmWingetArgs[$zlmCustomIndex + 1]) + ' ' + $zlmPropertyArgument
+      if ($mximCustomIndex -ge 0) {
+        $mximWingetArgs[$mximCustomIndex + 1] = ([string]$mximWingetArgs[$mximCustomIndex + 1]) + ' ' + $mximPropertyArgument
       } else {
-        $zlmWingetArgs += @('--custom', $zlmPropertyArgument)
+        $mximWingetArgs += @('--custom', $mximPropertyArgument)
       }
-      $script:ZlmInstallAttempted = $true
-      Write-Output ('正在把 ' + $script:ZlmExpectedPackageId + ' 精确安装到：' + $env:ZLM_INSTALL_DIR)
+      $script:MximInstallAttempted = $true
+      Write-Output ('正在把 ' + $script:MximExpectedPackageId + ' 精确安装到：' + $env:MXIM_INSTALL_DIR)
     }
-    & $script:ZlmWingetExecutable @zlmWingetArgs
+    & $script:MximWingetExecutable @mximWingetArgs
   }
-  function winget { Invoke-ZlmWinget @args }
-  function winget.exe { Invoke-ZlmWinget @args }
+  function winget { Invoke-MximWinget @args }
+  function winget.exe { Invoke-MximWinget @args }
 }
-Write-Output ('目标安装目录：' + $env:ZLM_INSTALL_DIR)
+Write-Output ('目标安装目录：' + $env:MXIM_INSTALL_DIR)
 
 `;
     const verification = `
 
-if ($script:ZlmInstallAttempted) {
-  $zlmMissingPaths = @()
-  foreach ($zlmRelativePath in $script:ZlmVerifyRelativePaths) {
-    $zlmExpectedPath = Join-Path -Path $env:ZLM_INSTALL_DIR -ChildPath $zlmRelativePath
-    if (-not (Test-Path -LiteralPath $zlmExpectedPath -PathType Leaf)) {
-      $zlmMissingPaths += $zlmExpectedPath
+if ($script:MximInstallAttempted) {
+  $mximMissingPaths = @()
+  foreach ($mximRelativePath in $script:MximVerifyRelativePaths) {
+    $mximExpectedPath = Join-Path -Path $env:MXIM_INSTALL_DIR -ChildPath $mximRelativePath
+    if (-not (Test-Path -LiteralPath $mximExpectedPath -PathType Leaf)) {
+      $mximMissingPaths += $mximExpectedPath
     }
   }
-  if ($zlmMissingPaths.Count -gt 0) {
-    throw ('安装器没有把软件安装到所选目录，缺少关键文件：' + ($zlmMissingPaths -join '；'))
+  if ($mximMissingPaths.Count -gt 0) {
+    throw ('安装器没有把软件安装到所选目录，缺少关键文件：' + ($mximMissingPaths -join '；'))
   }
-  Write-Host ('已确认软件安装在目标目录：' + $env:ZLM_INSTALL_DIR) -ForegroundColor Green
+  Write-Host ('已确认软件安装在目标目录：' + $env:MXIM_INSTALL_DIR) -ForegroundColor Green
 }
 `;
     return `${bootstrap}${script}${verification}`;
   }
 
-  return `# 装了吗：把用户选择的目录交给支持自定义位置的安装器\nexport ZLM_INSTALL_DIR=${shellQuote(installDirectory)}\nprintf '目标安装目录：%s\\n' "$ZLM_INSTALL_DIR"\n\n${script}`;
+  return `# 萌新安装管家：把用户选择的目录交给支持自定义位置的安装器\nexport MXIM_INSTALL_DIR=${shellQuote(installDirectory)}\nprintf '目标安装目录：%s\\n' "$MXIM_INSTALL_DIR"\n\n${script}`;
 }
 
 module.exports = { decorateScriptForInstallDirectory, normalizeInstallDirectory, normalizeInstallDirectoryStrategy };

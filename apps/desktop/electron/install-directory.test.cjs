@@ -15,7 +15,7 @@ const MYSQL_STRATEGY = {
 };
 
 test('安装目录只接受存在的绝对文件夹，并拒绝磁盘根目录', () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'zlm-install-dir-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mxim-install-dir-'));
   const file = path.join(directory, 'not-a-directory.txt');
   fs.writeFileSync(file, 'test');
   try {
@@ -39,7 +39,7 @@ test('安装目录拒绝 Windows 系统目录及其子目录', { skip: process.p
 
 test('Windows 脚本使用安装器识别的 MSI 属性并校验目标目录', () => {
   const decorated = decorateScriptForInstallDirectory('winget install --id Oracle.MySQL', 'windows', "D:\\Apps\\Coder's Tools", MYSQL_STRATEGY);
-  assert.match(decorated, /\$env:ZLM_INSTALL_DIR = 'D:\\Apps\\Coder''s Tools'/);
+  assert.match(decorated, /\$env:MXIM_INSTALL_DIR = 'D:\\Apps\\Coder''s Tools'/);
   assert.match(decorated, /--custom/);
   assert.match(decorated, /INSTALLDIR/);
   assert.match(decorated, /bin\\mysqld\.exe/);
@@ -59,14 +59,14 @@ test('Windows 自定义安装目录拒绝未登记或越界的安装规则', () 
 });
 
 test('Windows 注入脚本可由 PowerShell 执行并读到选择的目录', { skip: process.platform !== 'win32' }, () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'zlm-powershell-dir-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mxim-powershell-dir-'));
   const scriptPath = path.join(directory, 'verify.ps1');
   try {
-    const script = decorateScriptForInstallDirectory("Write-Output ('ZLM_DIR=' + $env:ZLM_INSTALL_DIR)", 'windows', directory, MYSQL_STRATEGY);
+    const script = decorateScriptForInstallDirectory("Write-Output ('MXIM_DIR=' + $env:MXIM_INSTALL_DIR)", 'windows', directory, MYSQL_STRATEGY);
     fs.writeFileSync(scriptPath, `\uFEFF${script}`, 'utf8');
     const result = spawnSync('powershell.exe', ['-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /ZLM_DIR=/);
+    assert.match(result.stdout, /MXIM_DIR=/);
     assert.ok(result.stdout.toLowerCase().includes(directory.toLowerCase()));
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
@@ -74,12 +74,12 @@ test('Windows 注入脚本可由 PowerShell 执行并读到选择的目录', { s
 });
 
 test('Windows 脚本只在目标目录关键文件存在时通过安装位置校验', { skip: process.platform !== 'win32' }, () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'zlm-location-check-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mxim-location-check-'));
   const scriptPath = path.join(directory, 'verify-location.ps1');
   const installDirectory = path.join(directory, 'mysql');
   fs.mkdirSync(installDirectory);
   try {
-    const missing = decorateScriptForInstallDirectory('$script:ZlmInstallAttempted = $true', 'windows', installDirectory, MYSQL_STRATEGY);
+    const missing = decorateScriptForInstallDirectory('$script:MximInstallAttempted = $true', 'windows', installDirectory, MYSQL_STRATEGY);
     fs.writeFileSync(scriptPath, `\uFEFF${missing}`, 'utf8');
     const failed = spawnSync('powershell.exe', ['-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath], { encoding: 'utf8' });
     assert.notEqual(failed.status, 0);
@@ -94,7 +94,7 @@ test('Windows 脚本只在目标目录关键文件存在时通过安装位置校
 });
 
 test('Windows 执行时把 winget location 改写为 MySQL INSTALLDIR', { skip: process.platform !== 'win32' }, () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'zlm-winget-args-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mxim-winget-args-'));
   const installDirectory = path.join(directory, 'mysql');
   const capturePath = path.join(directory, 'capture.cmd');
   const argumentsPath = path.join(directory, 'arguments.txt');
@@ -104,7 +104,7 @@ test('Windows 执行时把 winget location 改写为 MySQL INSTALLDIR', { skip: 
   fs.writeFileSync(path.join(installDirectory, 'bin', 'mysqld.exe'), 'test');
   fs.writeFileSync(capturePath, `@echo off\r\n> "${argumentsPath}" echo %*\r\nexit /b 0\r\n`, 'utf8');
   try {
-    const original = `$script:ZlmWingetExecutable = ${quote(capturePath)}\nwinget install --id Oracle.MySQL --location 'D:\\ignored'`;
+    const original = `$script:MximWingetExecutable = ${quote(capturePath)}\nwinget install --id Oracle.MySQL --location 'D:\\ignored'`;
     const script = decorateScriptForInstallDirectory(original, 'windows', installDirectory, MYSQL_STRATEGY);
     fs.writeFileSync(scriptPath, `\uFEFF${script}`, 'utf8');
     const result = spawnSync('powershell.exe', ['-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath], { encoding: 'utf8' });

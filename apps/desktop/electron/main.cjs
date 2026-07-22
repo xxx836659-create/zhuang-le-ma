@@ -118,7 +118,7 @@ function runRendererSmoke(window, mode) {
         while (Date.now() - runnerStarted < 10000) {
           const drawer = document.querySelector('.log-drawer');
           const drawerText = drawer?.innerText || '';
-          if (drawerText.includes('安装完成') && drawerText.includes('ZLM_SMOKE_LOG_OK')) {
+          if (drawerText.includes('安装完成') && drawerText.includes('MXIM_SMOKE_LOG_OK')) {
             runner = { ok: true, logReceived: true, drawerOpened: true };
             break;
           }
@@ -293,8 +293,8 @@ ipcMain.handle('installer:run', (event, request) => {
     ? {
         ...request,
         script: platformName() === 'windows'
-          ? "# 中文无副作用冒烟测试\nWrite-Output 'ZLM_SMOKE_LOG_OK'\nGet-Command powershell | Out-Null"
-          : "# 中文无副作用冒烟测试\necho 'ZLM_SMOKE_LOG_OK'\ncommand -v bash >/dev/null",
+          ? "# 中文无副作用冒烟测试\nWrite-Output 'MXIM_SMOKE_LOG_OK'\nGet-Command powershell | Out-Null"
+          : "# 中文无副作用冒烟测试\necho 'MXIM_SMOKE_LOG_OK'\ncommand -v bash >/dev/null",
         shell: platformName() === 'windows' ? 'powershell' : 'bash',
         displayName: '执行器冒烟测试',
         elevated: false,
