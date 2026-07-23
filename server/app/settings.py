@@ -29,6 +29,8 @@ class Settings:
     api_key: str = os.getenv("DEEPSEEK_API_KEY", "")
     api_base_url: str = os.getenv("DEEPSEEK_API_BASE_URL", "https://api.deepseek.com")
     ai_model: str = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+    firecrawl_api_key: str = os.getenv("FIRECRAWL_API_KEY", "")
+    firecrawl_api_url: str = os.getenv("FIRECRAWL_API_URL", "https://api.firecrawl.dev")
     admin_api_key: str = os.getenv("ADMIN_API_KEY", "change-this-in-production")
     database_path: str = os.getenv("DATABASE_PATH", "server/data/mengxin_install_manager.db")
     allowed_origins: tuple[str, ...] = tuple(

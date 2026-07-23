@@ -27,6 +27,8 @@ npm.cmd install
 
 复制 `server/.env.example` 为 `server/.env`，填写 `DEEPSEEK_API_KEY` 与 `DEEPSEEK_API_BASE_URL`，并修改默认 `ADMIN_API_KEY`。真实 `.env` 文件包含本地密钥，已被 Git 忽略，请勿提交。
 
+版本号按固定可信度顺序获取：软件官网的结构化接口、官方发布页或官方仓库 → 联网搜索 → 系统包管理器与内置版本快照 → AI 推断 → “最新稳定版”兜底。可选配置 `FIRECRAWL_API_KEY` 来增强联网搜索；未配置时会自动使用公开搜索入口。搜索内容只用于提取版本线索，不会直接变成可执行安装命令。
+
 ## 开发启动
 
 分别打开三个终端：

@@ -1,4 +1,4 @@
-import type { CatalogItem, ParsedSoftware, Plan, Platform } from './types';
+import type { CatalogItem, ParsedSoftware, Plan, Platform, VersionInfo } from './types';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8765';
 
@@ -32,7 +32,7 @@ export const api = {
   catalog: () => request<{ items: CatalogItem[]; slogan: string }>('/api/catalog'),
   parse: (query: string) => request<ParsedSoftware>('/api/software/parse', { method: 'POST', body: JSON.stringify({ query }) }),
   versions: (software: string, platform: Platform, source?: string) =>
-    request<{ versions: string[]; stable: string; source: string }>(`/api/versions?software=${encodeURIComponent(software)}&platform=${platform}${source && ['npm', 'pypi', 'github', 'maven'].includes(source) ? `&source=${source}` : ''}`),
+    request<VersionInfo>(`/api/versions?software=${encodeURIComponent(software)}&platform=${platform}${source && ['npm', 'pypi', 'github', 'maven'].includes(source) ? `&source=${source}` : ''}`),
   generate: (payload: { query: string; software: string; version: string; platform: Platform; architecture: string; appVersion: string }) =>
     request<Plan>('/api/plans/generate', { method: 'POST', body: JSON.stringify({ ...payload, client_id: clientId(), app_version: payload.appVersion }) }),
   feedback: (planId: string, rating: 'effective' | 'ineffective', comment: string) =>

@@ -26,11 +26,29 @@ import {
   Zap,
 } from 'lucide-react';
 import { api } from './api';
-import type { CatalogItem, ParsedSoftware, Plan, Platform } from './types';
+import type { CatalogItem, ParsedSoftware, Plan, Platform, VersionInfo } from './types';
 
 const platformLabels: Record<Platform, string> = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
 
 const quickColors = ['lemon', 'mint', 'lavender', 'peach'];
+
+function versionSourceLabel(info: VersionInfo) {
+  const source = info.source === 'cache' ? info.source_detail : info.source;
+  if (source.startsWith('official')) return info.source === 'cache' ? '官网缓存' : '官网实时';
+  if (source.startsWith('web-search')) return info.source === 'cache' ? '联网搜索缓存' : '联网搜索';
+  if (source.includes('winget') || source.startsWith('package-manager')) return '系统软件源';
+  if (source.startsWith('catalog')) return '内置版本快照';
+  if (source.startsWith('ai')) return 'AI 推断';
+  return '通用兜底';
+}
+
+function versionSourceTone(info: VersionInfo) {
+  const source = info.source === 'cache' ? info.source_detail : info.source;
+  if (source.startsWith('official')) return 'verified';
+  if (source.startsWith('web-search')) return 'searched';
+  if (source.startsWith('ai')) return 'inferred';
+  return 'fallback';
+}
 
 function browserPlatform(): Platform {
   const value = navigator.userAgent.toLowerCase();
@@ -49,6 +67,7 @@ export default function App() {
   const [canExecute, setCanExecute] = useState(Boolean(window.installer));
   const [versions, setVersions] = useState<string[]>([]);
   const [version, setVersion] = useState('');
+  const [versionInfo, setVersionInfo] = useState<VersionInfo | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -83,6 +102,7 @@ export default function App() {
       const result = await api.versions(found.package_name || found.software, platform, found.source);
       setVersions(result.versions);
       setVersion(result.stable || result.versions[0]);
+      setVersionInfo(result);
     } catch (caught) { setError(caught instanceof Error ? caught.message : '搜索失败'); }
     finally { setBusy(false); }
   };
@@ -94,6 +114,7 @@ export default function App() {
     try {
       const result = await api.versions(parsed.package_name || parsed.software, next, parsed.source);
       setVersions(result.versions); setVersion(result.stable || result.versions[0]);
+      setVersionInfo(result);
     } catch (caught) { setError(caught instanceof Error ? caught.message : '版本获取失败'); }
     finally { setBusy(false); }
   };
@@ -108,7 +129,7 @@ export default function App() {
     finally { setBusy(false); }
   };
 
-  const reset = () => { setPlan(null); setParsed(null); setVersions([]); setVersion(''); setQuery(''); setError(''); };
+  const reset = () => { setPlan(null); setParsed(null); setVersions([]); setVersion(''); setVersionInfo(null); setQuery(''); setError(''); };
 
   const runInstall = async (elevated: boolean, installDirectory?: string) => {
     if (!plan?.script || !window.installer) return;
@@ -129,7 +150,7 @@ export default function App() {
     </header>
     <main>
       {!plan ? (
-        <SearchFlow catalog={catalog} query={query} setQuery={setQuery} parsed={parsed} platform={platform} versions={versions} version={version} setVersion={setVersion} busy={busy} error={error} onSearch={selectSoftware} onPlatform={changePlatform} onGenerate={generate} />
+        <SearchFlow catalog={catalog} query={query} setQuery={setQuery} parsed={parsed} platform={platform} versions={versions} version={version} versionInfo={versionInfo} setVersion={setVersion} busy={busy} error={error} onSearch={selectSoftware} onPlatform={changePlatform} onGenerate={generate} />
       ) : (
         <PlanView plan={plan} canExecute={canExecute && platform !== 'linux'} onBack={() => setPlan(null)} onInstall={() => setInstallOpen(true)} onFeedback={() => setFeedbackOpen(true)} onToast={setToast} />
       )}
@@ -142,8 +163,8 @@ export default function App() {
   </div>;
 }
 
-function SearchFlow({ catalog, query, setQuery, parsed, platform, versions, version, setVersion, busy, error, onSearch, onPlatform, onGenerate }: {
-  catalog: CatalogItem[]; query: string; setQuery: (value: string) => void; parsed: ParsedSoftware | null; platform: Platform; versions: string[]; version: string; setVersion: (value: string) => void; busy: boolean; error: string; onSearch: (value: string) => void; onPlatform: (value: Platform) => void; onGenerate: () => void;
+function SearchFlow({ catalog, query, setQuery, parsed, platform, versions, version, versionInfo, setVersion, busy, error, onSearch, onPlatform, onGenerate }: {
+  catalog: CatalogItem[]; query: string; setQuery: (value: string) => void; parsed: ParsedSoftware | null; platform: Platform; versions: string[]; version: string; versionInfo: VersionInfo | null; setVersion: (value: string) => void; busy: boolean; error: string; onSearch: (value: string) => void; onPlatform: (value: Platform) => void; onGenerate: () => void;
 }) {
   const compatible = (item: CatalogItem) => !item.platforms || item.platforms.includes(platform);
   return <>
@@ -157,7 +178,7 @@ function SearchFlow({ catalog, query, setQuery, parsed, platform, versions, vers
     {!parsed ? <section className="quick-section"><div className="section-heading"><div><span>POPULAR PICKS</span><h2>常用软件，点一下就开装</h2></div><small>{catalog.length} 个预置方案</small></div><div className="quick-grid">
       {catalog.map((item, index) => <button disabled={!compatible(item)} key={item.id} className={quickColors[index % quickColors.length]} onClick={() => void onSearch(item.name)}><span className="quick-icon">{item.name.slice(0, 1)}</span><div><b>{item.name}</b><small>{compatible(item) ? item.category : `不支持 ${platformLabels[platform]}`}</small></div><ChevronRight size={17} /></button>)}
     </div></section> : <section className="configure-card"><div className="configure-head"><div className="software-badge">{parsed.name.slice(0, 1)}</div><div><span>识别到的软件</span><h2>{parsed.name}</h2><small>{parsed.recognized_by === 'catalog' ? '来自预置目录' : parsed.recognized_by === 'ai' ? 'AI 已帮你提炼' : '按原始输入处理'}</small></div><button onClick={() => void onSearch(query)} disabled={busy}>重新识别</button></div>
-      <div className="configure-grid"><div className="option-group"><label>目标系统</label><div className="segmented">{(['windows', 'macos', 'linux'] as Platform[]).map((item) => <button className={platform === item ? 'selected' : ''} onClick={() => void onPlatform(item)} key={item}>{platformLabels[item]}{platform === item && <Check size={14} />}</button>)}</div></div><div className="option-group"><label htmlFor="version">软件版本</label><select id="version" value={version} onChange={(event) => setVersion(event.target.value)} disabled={busy}>{versions.map((item, index) => <option key={item} value={item}>{item}{index === 0 ? '（最新稳定版）' : ''}</option>)}</select></div></div>
+      <div className="configure-grid"><div className="option-group"><label>目标系统</label><div className="segmented">{(['windows', 'macos', 'linux'] as Platform[]).map((item) => <button className={platform === item ? 'selected' : ''} onClick={() => void onPlatform(item)} key={item}>{platformLabels[item]}{platform === item && <Check size={14} />}</button>)}</div></div><div className="option-group"><div className="version-label"><label htmlFor="version">软件版本</label>{versionInfo && (versionInfo.source_url ? <a className={versionSourceTone(versionInfo)} href={versionInfo.source_url} target="_blank" rel="noreferrer" title={versionInfo.source_detail}>{versionSourceLabel(versionInfo)}<ExternalLink size={11} /></a> : <span className={versionSourceTone(versionInfo)} title={versionInfo.source_detail}>{versionSourceLabel(versionInfo)}</span>)}</div><select id="version" value={version} onChange={(event) => setVersion(event.target.value)} disabled={busy}>{versions.map((item, index) => <option key={item} value={item}>{item}{index === 0 ? '（最新稳定版）' : ''}</option>)}</select></div></div>
       <div className="generate-row"><div><ShieldCheck size={19} /><span>方案会经过结构检查，安装前仍建议阅读脚本。</span></div><button className="primary-cta" disabled={busy || !version} onClick={() => void onGenerate()}>{busy ? <><LoaderCircle className="spin" />正在忙活</> : <><Zap size={19} />生成安装方案</>}</button></div>
     </section>}
   </>;

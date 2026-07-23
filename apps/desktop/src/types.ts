@@ -19,6 +19,14 @@ export type ParsedSoftware = {
   recognized_by: string;
 };
 
+export type VersionInfo = {
+  versions: string[];
+  stable: string;
+  source: string;
+  source_detail: string;
+  source_url: string;
+};
+
 export type InstallDirectoryStrategy = {
   kind: 'msi_property';
   package_id: string;

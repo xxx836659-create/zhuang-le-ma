@@ -19,14 +19,93 @@ SOFTWARE_CATALOG: list[dict[str, Any]] = [
     {"id": "postgresql", "name": "PostgreSQL", "aliases": ["postgresql", "postgres", "pgsql"], "category": "数据库", "source": "github", "repo": "postgres/postgres", "versions": ["17.5", "16.9", "15.13"], "package": {"windows": "PostgreSQL.PostgreSQL.17", "macos": "postgresql@17", "linux": "postgresql"}},
     {"id": "vscode", "name": "Visual Studio Code", "aliases": ["vscode", "vs code", "visual studio code"], "category": "IDE", "source": "official", "versions": ["最新稳定版"], "official_url": "https://code.visualstudio.com/Download", "install_kind": "official"},
     {"id": "idea", "name": "IntelliJ IDEA", "aliases": ["idea", "intellij", "intellij idea"], "category": "IDE", "source": "official", "versions": ["最新稳定版"], "official_url": "https://www.jetbrains.com/idea/download/", "install_kind": "official"},
+    {
+        "id": "wechat",
+        "name": "微信",
+        "aliases": ["微信", "wechat", "weixin", "微信电脑版"],
+        "category": "通讯工具",
+        "source": "official",
+        "versions": ["最新稳定版"],
+        "official_url": "https://weixin.qq.com/",
+        "official_urls": {
+            "windows": "https://pc.weixin.qq.com/",
+            "macos": "https://mac.weixin.qq.com/",
+            "linux": "https://linux.weixin.qq.com/",
+        },
+        "version_source": "official-page",
+        "version_parser": "wechat-download",
+        "install_kind": "official",
+        "platforms": ["windows", "macos", "linux"],
+    },
     {"id": "homebrew", "name": "Homebrew", "aliases": ["homebrew", "brew"], "category": "包管理器", "source": "github", "repo": "Homebrew/brew", "versions": ["最新稳定版"], "platforms": ["macos", "linux"], "package": {"macos": "homebrew", "linux": "homebrew"}},
     {"id": "nvm", "name": "nvm", "aliases": ["nvm", "node version manager"], "category": "版本管理", "source": "github", "repo": "nvm-sh/nvm", "versions": ["0.40.3", "0.40.2"], "platforms": ["macos", "linux"], "package": {"macos": "nvm", "linux": "nvm"}},
 ]
 
 
+OFFICIAL_METADATA: dict[str, dict[str, str]] = {
+    "mysql": {"official_url": "https://dev.mysql.com/downloads/mysql/"},
+    "nodejs": {"official_url": "https://nodejs.org/en/download"},
+    "python": {
+        "official_url": "https://www.python.org/downloads/",
+        "version_source": "official-page",
+        "version_url": "https://www.python.org/downloads/",
+        "version_parser": "python-downloads",
+    },
+    "java": {"official_url": "https://adoptium.net/temurin/releases/"},
+    "git": {"official_url": "https://git-scm.com/downloads"},
+    "maven": {"official_url": "https://maven.apache.org/download.cgi"},
+    "redis": {"official_url": "https://redis.io/downloads/"},
+    "docker": {
+        "official_url": "https://docs.docker.com/desktop/",
+        "version_source": "official-page",
+        "version_url": "https://docs.docker.com/desktop/release-notes/",
+        "version_parser": "docker-release-notes",
+    },
+    "nginx": {"official_url": "https://nginx.org/en/download.html"},
+    "go": {"official_url": "https://go.dev/dl/"},
+    "rust": {"official_url": "https://www.rust-lang.org/tools/install"},
+    "mongodb": {
+        "official_url": "https://www.mongodb.com/try/download/community",
+        "version_source": "official-page",
+        "version_url": "https://www.mongodb.com/try/download/community-edition/releases/archive",
+        "version_parser": "mongodb-release-archive",
+    },
+    "postgresql": {"official_url": "https://www.postgresql.org/download/"},
+    "vscode": {
+        "official_url": "https://code.visualstudio.com/Download",
+        "version_source": "official-page",
+        "version_url": "https://code.visualstudio.com/updates",
+        "version_parser": "vscode-updates",
+    },
+    "idea": {
+        "official_url": "https://www.jetbrains.com/idea/download/",
+        "version_source": "jetbrains",
+        "version_url": "https://data.services.jetbrains.com/products/releases?code=IIU%2CIIC&type=release",
+    },
+    "homebrew": {"official_url": "https://brew.sh/"},
+    "nvm": {"official_url": "https://github.com/nvm-sh/nvm"},
+}
+
+for software in SOFTWARE_CATALOG:
+    software.update(OFFICIAL_METADATA.get(software["id"], {}))
+
+
 def public_catalog() -> list[dict[str, Any]]:
     return [
-        {key: value for key, value in item.items() if key not in {"aliases", "repo", "package", "install_directory"}}
+        {
+            key: value
+            for key, value in item.items()
+            if key not in {
+                "aliases",
+                "repo",
+                "package",
+                "install_directory",
+                "version_source",
+                "version_url",
+                "version_parser",
+                "official_urls",
+            }
+        }
         for item in SOFTWARE_CATALOG
     ]
 
